@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="概念庫">
+<meta name="theme-color" content="#16171B">
+<title>哲學概念庫</title>
+<style>
+  :root{
+    --bg: #16171B; --panel: #1E2025; --panel-hi: #24262C; --line: #2C2E34;
+    --ink: #E8E4D9; --ink-dim: #9B9A92; --ink-faint: #6C6B65;
+    --brass: #C9A227; --stamp: #B0483A;
+    --r-tension: #e05252; --r-resonance: #52b0e0; --r-critique: #e08852;
+    --r-inheritance: #52e07a; --r-dialogue: #a052e0;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", sans-serif;
+    --serif: ui-serif, Georgia, "Songti TC", serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+  body{ padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); min-height: 100vh; }
+  ::selection{ background: var(--brass); color:#16171B; }
+
+  header{ position: sticky; top:0; z-index: 10; background: rgba(22,23,27,0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 12px 16px 10px; }
+  .titlebar{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom: 10px; }
+  .titlebar h1{ font-family: var(--serif); font-size: 19px; font-weight: 600; letter-spacing: 0.02em; margin:0; }
+  .titlebar .count{ font-family: var(--mono); font-size: 12px; color: var(--ink-faint); }
+
+  .tabs{ display:flex; gap:6px; margin-bottom:10px; background:var(--panel); border-radius:10px; padding:3px; }
+  .tab{ flex:1; text-align:center; padding:7px 0; font-size:13.5px; color:var(--ink-dim); border-radius:8px; cursor:pointer; }
+  .tab.active{ background: var(--brass); color:#16171B; font-weight:600; }
+
+  .search-row{ position: relative; margin-bottom: 8px; }
+  .search-row input{ width:100%; background: var(--panel); border:1px solid var(--line); color: var(--ink); font-size:15px; padding: 10px 36px 10px 14px; border-radius: 10px; font-family: var(--sans); }
+  .search-row input:focus{ outline: none; border-color: var(--brass); }
+  .search-row input::placeholder{ color: var(--ink-faint); }
+  .search-row .clear-btn{ position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--ink-faint); font-size:18px; padding:4px 6px; display:none; cursor:pointer; }
+  .search-row .clear-btn.show{ display:block; }
+
+  .action-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .action-btn{ flex:1 1 auto; min-width:80px; display:flex; align-items:center; justify-content:center; gap:5px; font-size:13px; padding: 8px 10px; border-radius:9px; border:1px solid var(--line); background: var(--panel); color: var(--ink-dim); cursor:pointer; white-space:nowrap; }
+  .action-btn.active{ border-color: var(--brass); color: var(--brass); }
+  .action-btn .badge{ background:var(--brass); color:#16171B; font-size:10px; font-weight:700; border-radius:999px; padding:1px 5px; }
+
+  .active-pills{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .active-pills:empty{ display:none; margin-top:0; }
+  .pill{ display:flex; align-items:center; gap:5px; font-size:12px; background: var(--panel-hi); border:1px solid var(--brass); color:var(--brass); padding:4px 8px 4px 10px; border-radius:999px; cursor:pointer; }
+
+  main{ padding: 12px 14px 60px; max-width: 720px; margin: 0 auto; }
+
+  .card{ background: var(--panel); border:1px solid var(--line); border-radius: 12px; margin-bottom: 10px; overflow:hidden; scroll-margin-top: 230px; transition: border-color .6s, box-shadow .6s; }
+  .card.flash{ border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass); }
+  .card-head{ display:flex; padding: 13px 14px; cursor:pointer; gap:10px; }
+  .card-head:active{ background: var(--panel-hi); }
+  .card-tab{ width:3px; border-radius:2px; flex:0 0 3px; }
+  .card-main{ flex:1; min-width:0; }
+  .card-name-row{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .card-name{ font-size:16.5px; font-weight:600; color:var(--ink); }
+  .card-orig{ font-family: var(--serif); font-size:13px; color: var(--brass); font-style:italic; }
+  .card-sub{ font-size:12.5px; color:var(--ink-dim); margin-top:2px; }
+  .card-def{ font-size:13.5px; color:var(--ink-dim); margin-top:6px; line-height:1.5; }
+  .card-stamp{ flex:0 0 auto; align-self:flex-start; font-family: var(--mono); font-size:10px; color:var(--ink-faint); border:1px dashed var(--ink-faint); border-radius:5px; padding:3px 6px; white-space:nowrap; text-align:right; }
+  .card-stamp .touched{ margin-top:3px; color:var(--ink-faint); }
+  .card-tags{ display:flex; gap:5px; flex-wrap:wrap; margin-top:8px; }
+  .tag-pill{ font-size:11px; padding:2px 8px; border-radius:999px; background: var(--panel-hi); color:var(--ink-dim); border:1px solid var(--line); }
+  .tag-pill.tradition{ color: var(--brass); border-color: var(--brass); }
+
+  .card-body{ display:none; padding: 0 16px 16px; border-top:1px solid var(--line); }
+  .card.open .card-body{ display:block; }
+  .card.open .chev{ transform: rotate(90deg); }
+  .chev{ color: var(--ink-faint); font-size:14px; transition: transform .15s; align-self:center; }
+
+  .sec{ margin-top:14px; }
+  .sec h3{ font-family: var(--mono); font-size:11px; letter-spacing:0.08em; color: var(--brass); text-transform:uppercase; margin:0 0 6px; }
+  .sec p{ margin:0 0 10px; font-size:14.5px; line-height:1.8; color: var(--ink); }
+  .sec p:last-child{ margin-bottom:0; }
+  .sec strong{ color: var(--brass); font-weight:600; }
+  .sec ul{ margin:0; padding-left:18px; }
+  .sec li{ font-size:14px; line-height:1.75; color: var(--ink); margin-bottom:5px; }
+
+  .rel{ display:flex; gap:8px; align-items:flex-start; margin-bottom:9px; font-size:13.5px; line-height:1.65; }
+  .rel:last-child{ margin-bottom:0; }
+  .rel-dot{ width:8px; height:8px; border-radius:50%; margin-top:6px; flex:0 0 8px; }
+  .rel-type{ font-weight:600; margin-right:4px; }
+  .rel-c-tension .rel-dot,.rel-c-tension .rel-type{ color: var(--r-tension); } .rel-c-tension .rel-dot{ background: var(--r-tension); }
+  .rel-c-resonance .rel-dot,.rel-c-resonance .rel-type{ color: var(--r-resonance); } .rel-c-resonance .rel-dot{ background: var(--r-resonance); }
+  .rel-c-critique .rel-dot,.rel-c-critique .rel-type{ color: var(--r-critique); } .rel-c-critique .rel-dot{ background: var(--r-critique); }
+  .rel-c-inheritance .rel-dot,.rel-c-inheritance .rel-type{ color: var(--r-inheritance); } .rel-c-inheritance .rel-dot{ background: var(--r-inheritance); }
+  .rel-c-dialogue .rel-dot,.rel-c-dialogue .rel-type{ color: var(--r-dialogue); } .rel-c-dialogue .rel-dot{ background: var(--r-dialogue); }
+  .rel-link{ color: inherit; text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 2px; cursor:pointer; font-weight:600; }
+  .rel-link:active{ opacity:0.7; }
+  .rel-jump-icon{ font-size:11px; margin-left:2px; }
+
+  textarea.reflection{ width:100%; min-height:74px; background: var(--panel-hi); border:1px solid var(--line); border-radius:8px; color: var(--ink); font-family: var(--sans); font-size:14px; padding:10px; line-height:1.6; resize: vertical; }
+  textarea.reflection:focus{ outline:none; border-color:var(--brass); }
+  .save-state{ font-size:11px; color: var(--ink-faint); margin-top:5px; font-family: var(--mono); }
+  .save-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; flex-wrap:wrap; }
+  .archive-btn{ font-size:11px; padding:4px 9px; border-radius:7px; border:1px solid var(--line); background:transparent; color:var(--ink-dim); cursor:pointer; white-space:nowrap; }
+  .archive-btn:active{ background: var(--panel-hi); }
+  .history-toggle{ font-size:11.5px; color: var(--brass); margin-top:8px; cursor:pointer; font-family: var(--mono); }
+  .history-list{ margin-top:8px; border-left:2px solid var(--line); padding-left:10px; }
+  .history-item{ margin-bottom:10px; }
+  .history-item:last-child{ margin-bottom:0; }
+  .history-ts{ font-size:10.5px; color:var(--ink-faint); font-family: var(--mono); margin-bottom:2px; }
+  .history-text{ font-size:13px; line-height:1.6; color: var(--ink-dim); white-space:pre-wrap; }
+  .history-empty{ font-size:12px; color: var(--ink-faint); line-height:1.6; }
+
+  .status-row{ display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .status-btn{ font-size:12px; padding:5px 10px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--ink-dim); cursor:pointer; }
+  .status-btn.active{ background: var(--stamp); border-color: var(--stamp); color:#F5EFE6; }
+  .read-btn{ font-size:12px; padding:5px 10px; border-radius:8px; border:1px solid var(--brass); background:transparent; color:var(--brass); cursor:pointer; margin-top:8px; }
+  .read-btn:active{ background: var(--brass); color:#16171B; }
+
+  .empty{ text-align:center; padding: 60px 20px; color: var(--ink-faint); font-size:14px; line-height:1.8; }
+
+  footer{ max-width:720px; margin:0 auto; padding: 10px 16px 30px; display:flex; justify-content:space-between; align-items:center; }
+  .export-btn{ font-size:12.5px; color: var(--ink-dim); background:none; border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; }
+  .export-btn:active{ background: var(--panel-hi); }
+  .footer-note{ font-size:11px; color: var(--ink-faint); font-family: var(--mono); }
+
+  .modal-mask{ display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:50; align-items:flex-end; }
+  .modal-mask.show{ display:flex; }
+  .modal{ background: var(--panel); border-radius: 16px 16px 0 0; width:100%; max-height:82vh; overflow-y:auto; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
+  .modal h2{ font-family:var(--serif); font-size:16px; margin:0 0 12px; }
+  .modal-search{ width:100%; background: var(--panel-hi); border:1px solid var(--line); color:var(--ink); font-size:14px; padding:9px 12px; border-radius:8px; margin-bottom:10px; font-family:var(--sans); }
+  .modal-search:focus{ outline:none; border-color:var(--brass); }
+
+  .filter-section{ margin-bottom:16px; }
+  .filter-section:last-child{ margin-bottom:0; }
+  .filter-section h3{ font-family: var(--mono); font-size:11px; letter-spacing:0.08em; color: var(--brass); text-transform:uppercase; margin:0 0 8px; }
+  .chip-wrap{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{ font-size:12.5px; padding: 6px 12px; border-radius:999px; border:1px solid var(--line); background: transparent; color: var(--ink-dim); cursor:pointer; }
+  .chip.active{ background: var(--brass); border-color: var(--brass); color:#16171B; font-weight:600; }
+
+  .review-item{ display:flex; justify-content:space-between; align-items:center; padding:12px 8px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .review-item:last-child{ border-bottom:none; }
+  .review-item .ri-main{ flex:1; min-width:0; }
+  .review-item .ri-name{ font-size:15px; font-weight:600; }
+  .review-item .ri-def{ font-size:12.5px; color:var(--ink-dim); margin-top:2px; }
+  .review-item .ri-badge{ font-size:10px; font-family:var(--mono); color:var(--ink-faint); flex:0 0 auto; margin-left:8px; text-align:right; }
+
+  .modal textarea.export-area{ width:100%; height:40vh; background: var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:10px; font-family: var(--mono); font-size:12px; line-height:1.6; }
+  .modal-actions{ display:flex; gap:8px; margin-top:10px; }
+  .modal-actions button{ flex:1; padding:10px; border-radius:8px; border:1px solid var(--line); background: var(--panel-hi); color:var(--ink); font-size:14px; }
+
+  .phil-dates{ font-family:var(--mono); font-size:11px; color:var(--ink-faint); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="titlebar">
+    <h1>哲學概念庫</h1>
+    <span class="count" id="count">0 項</span>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-tab="cards">概念卡</div>
+    <div class="tab" data-tab="philosophers">哲學家</div>
+  </div>
+  <div class="search-row">
+    <input id="search" type="text" placeholder="搜尋…" autocomplete="off" autocapitalize="off">
+    <button class="clear-btn" id="clearBtn">✕</button>
+  </div>
+  <div class="action-row">
+    <button class="action-btn" id="filterBtn">篩選<span class="badge" id="filterBadge" style="display:none;">0</span></button>
+    <button class="action-btn" id="randomBtn">✦ 隨機瀏覽</button>
+    <button class="action-btn" id="reviewBtn">今日複習</button>
+    <button class="action-btn" id="collapseAllBtn">全部收合</button>
+    <button class="action-btn" id="backBtn" style="display:none;">← 返回</button>
+  </div>
+  <div class="active-pills" id="activePills"></div>
+</header>
+
+<main id="list"></main>
+
+<footer>
+  <button class="export-btn" id="exportBtn">匯出我的重述</button>
+  <span class="footer-note">本機草稿，尚未同步回 Drive</span>
+</footer>
+
+<div class="modal-mask" id="filterModalMask">
+  <div class="modal" id="filterModalBody"></div>
+</div>
+
+<div class="modal-mask" id="reviewModalMask">
+  <div class="modal">
+    <h2>今日複習</h2>
+    <div id="reviewList"></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="exportModalMask">
+  <div class="modal">
+    <h2>本機重述匯出</h2>
+    <textarea class="export-area" id="exportText" readonly></textarea>
+    <div class="modal-actions">
+      <button id="copyBtn">複製全部</button>
+      <button id="closeExport">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script id="cards-data" type="application/json">__CARDS_DATA_JSON__</script>
+<script id="philosophers-data" type="application/json">__PHILOSOPHERS_DATA_JSON__</script>
+<script>
+const CARDS = JSON.parse(document.getElementById('cards-data').textContent);
+const PHILOSOPHERS = JSON.parse(document.getElementById('philosophers-data').textContent);
+const LS_PREFIX = 'philcard:';
+const LS_PHIL_PREFIX = 'philosopher:';
+let CARD_BACKLINKS = new Map();
+let PHIL_BACKLINKS = new Map();
+
+const state = {
+  tab: 'cards',
+  query: '',
+  filters: { philosopher: null, topic: null, tradition: null, status: null, philTradition: null },
+  open: {},
+};
+const navHistory = []; // stack of {tab, scrollY, filters, query} — 支援多層跳轉逐層返回
+
+// ---------- localStorage helpers ----------
+function lsKey(id, field){ return `${LS_PREFIX}${id}:${field}`; }
+function lsGet(id, field, fallback=''){ return localStorage.getItem(lsKey(id, field)) ?? fallback; }
+function lsSet(id, field, val){ localStorage.setItem(lsKey(id, field), val); }
+function touch(id){ lsSet(id, 'lastTouched', String(Date.now())); }
+
+function philLsKey(id, field){ return `${LS_PHIL_PREFIX}${id}:${field}`; }
+function philLsGet(id, field, fallback=''){ return localStorage.getItem(philLsKey(id, field)) ?? fallback; }
+function philLsSet(id, field, val){ localStorage.setItem(philLsKey(id, field), val); }
+
+// ---------- reflection history (versioning) ----------
+function getHistory(prefix, id){
+  try{
+    const raw = localStorage.getItem(`${prefix}${id}:reflectionLog`);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function archiveReflection(prefix, id, text){
+  if(!text || !text.trim()) return false;
+  const hist = getHistory(prefix, id);
+  const last = hist[hist.length-1];
+  if(last && last.text === text) return false; // 內容沒變就不重複封存
+  hist.push({ ts: Date.now(), text });
+  localStorage.setItem(`${prefix}${id}:reflectionLog`, JSON.stringify(hist));
+  return true;
+}
+function historyListHtml(prefix, id){
+  const hist = getHistory(prefix, id).slice().reverse();
+  if(hist.length === 0) return `<div class="history-empty">尚無封存紀錄——下方textarea持續自動存草稿，按「封存」才會留下一筆帶時間戳的歷史切片。</div>`;
+  return hist.map(h => `
+    <div class="history-item">
+      <div class="history-ts">${escapeHtml(new Date(h.ts).toLocaleString('zh-TW'))}</div>
+      <div class="history-text">${escapeHtml(h.text)}</div>
+    </div>`).join('');
+}
+
+// ---------- generic helpers ----------
+function escapeAttr(s){ return (s||'').replace(/"/g,'&quot;'); }
+function escapeHtml(s){ return (s||'').replace(/[&<>]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch])); }
+function mdInline(escaped){ return escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+const LATIN_WORD_RE = /[A-Za-z\u00C0-\u024F]/;
+const PHIL_EXTRA_ALIASES = {
+  '布魯諾拉圖': ['布魯諾·拉圖', '布魯諾・拉圖', '拉圖'],
+  '羅蘭巴特': ['羅蘭·巴特', '羅蘭・巴特', '巴特'],
+  '史碧娃克': ['史畢瓦克', '史碧瓦克'],
+  '雷克維茲': ['雷克維茨'],
+};
+let _PHIL_NAME_MAP = null;
+let _PHIL_BY_ID = null;
+
+function philByIdMap(){
+  if(!_PHIL_BY_ID){
+    _PHIL_BY_ID = new Map();
+    PHILOSOPHERS.forEach(p => _PHIL_BY_ID.set(p.id, p));
+  }
+  return _PHIL_BY_ID;
+}
+
+function philNameMap(){
+  if(_PHIL_NAME_MAP) return _PHIL_NAME_MAP;
+  const m = new Map();
+  const zhSurnameCounts = new Map();
+  const origSurnameCounts = new Map();
+
+  PHILOSOPHERS.forEach(p => {
+    const zh = (p.name_zh || '').trim();
+    const parts = zh.split(/[・·]/).filter(Boolean);
+    if(parts.length > 1){
+      const last = parts[parts.length - 1];
+      if(last.length >= 2) zhSurnameCounts.set(last, (zhSurnameCounts.get(last) || 0) + 1);
+    }
+    const orig = (p.name_orig || '').trim();
+    const origTokens = orig.split(/\s+/).filter(Boolean);
+    if(origTokens.length > 1){
+      const lastOrig = origTokens[origTokens.length - 1].replace(/[.,]+$/g, '');
+      if(lastOrig.length >= 4) origSurnameCounts.set(lastOrig.toLowerCase(), (origSurnameCounts.get(lastOrig.toLowerCase()) || 0) + 1);
+    }
+  });
+
+  const add = (key, id) => {
+    const k = (key || '').trim();
+    if(k && !m.has(k)) m.set(k, id);
+  };
+
+  PHILOSOPHERS.forEach(p => {
+    const zh = (p.name_zh || '').trim();
+    if(zh){
+      add(zh, p.id);
+      if(zh.includes('・')){
+        add(zh.replace(/・/g, '·'), p.id);
+        add(zh.replace(/・/g, ''), p.id);
+      }
+      if(zh.includes('·')){
+        add(zh.replace(/·/g, '・'), p.id);
+        add(zh.replace(/·/g, ''), p.id);
+      }
+      const parts = zh.split(/[・·]/).filter(Boolean);
+      if(parts.length > 1){
+        const last = parts[parts.length - 1];
+        if(last.length >= 2 && zhSurnameCounts.get(last) === 1) add(last, p.id);
+      }
+      (PHIL_EXTRA_ALIASES[zh] || []).forEach(a => add(a, p.id));
+    }
+    const orig = (p.name_orig || '').trim();
+    if(orig){
+      add(orig, p.id);
+      const origTokens = orig.split(/\s+/).filter(Boolean);
+      if(origTokens.length > 1){
+        const lastOrig = origTokens[origTokens.length - 1].replace(/[.,]+$/g, '');
+        if(lastOrig.length >= 4 && origSurnameCounts.get(lastOrig.toLowerCase()) === 1){
+          add(lastOrig, p.id);
+        }
+      }
+    }
+  });
+
+  _PHIL_NAME_MAP = m;
+  return m;
+}
+
+function matchEntryAt(text, lowerText, i, key, lowerKey, isLatin){
+  if(!key || !lowerText.startsWith(lowerKey, i)) return false;
+  if(!isLatin) return true;
+  const before = i > 0 ? text[i - 1] : '';
+  const after = i + key.length < text.length ? text[i + key.length] : '';
+  return !(before && LATIN_WORD_RE.test(before)) && !(after && LATIN_WORD_RE.test(after));
+}
+
+function scanNameMatches(text, nameToId){
+  if(!text) return [];
+  const entries = [...nameToId.entries()]
+    .filter(([k]) => !!k)
+    .sort((a,b) => b[0].length - a[0].length)
+    .map(([k, id]) => ({ k, lk: k.toLowerCase(), id, isLatin: LATIN_WORD_RE.test(k[0]) }));
+  const lowerText = text.toLowerCase();
+  const spans = [];
+  let i = 0;
+  while(i < text.length){
+    let matched = null;
+    for(const e of entries){
+      if(matchEntryAt(text, lowerText, i, e.k, e.lk, e.isLatin)){ matched = e; break; }
+    }
+    if(matched){
+      spans.push({ start: i, end: i + matched.k.length, text: text.slice(i, i + matched.k.length), id: matched.id });
+      i += matched.k.length;
+    } else {
+      i += 1;
+    }
+  }
+  return spans;
+}
+
+function matchedPhilIds(text, excludeId=null){
+  const ids = new Set();
+  for(const sp of scanNameMatches(text, philNameMap())){
+    if(sp.id && sp.id !== excludeId) ids.add(sp.id);
+  }
+  return [...ids];
+}
+
+function findTargetPhil(text, excludeId=null){
+  const ids = matchedPhilIds(text, excludeId);
+  return ids.length ? philByIdMap().get(ids[0]) : null;
+}
+
+function philKey(name){
+  const raw = (name || '').trim();
+  const base = raw.split('（')[0].split('(')[0].trim();
+  if(!base) return '';
+  if(/[與、／，,&及]|跨/.test(base)) return base;
+  const ids = matchedPhilIds(raw);
+  if(ids.length === 1){
+    const p = philByIdMap().get(ids[0]);
+    if(p) return p.name_zh;
+  }
+  return base;
+}
+function uniqueSorted(arr){ return [...new Set(arr)].filter(Boolean).sort((a,b)=>a.localeCompare(b,'zh-Hant')); }
+function timeAgo(ts){
+  if(!ts) return '尚未讀過';
+  const diffMs = Date.now() - Number(ts);
+  const day = 86400000;
+  const days = Math.floor(diffMs / day);
+  if(days <= 0) return '今天讀過';
+  if(days === 1) return '昨天讀過';
+  if(days < 30) return `${days} 天前讀過`;
+  const months = Math.floor(days/30);
+  return `${months} 個月前讀過`;
+}
+
+const PHIL_COLORS = {};
+const PALETTE = ['#C9A227','#52b0e0','#e08852','#52e07a','#a052e0','#e05252','#7fd4c1','#d68fd6'];
+function philColor(name){
+  const key = philKey(name);
+  if(!PHIL_COLORS[key]) PHIL_COLORS[key] = PALETTE[Object.keys(PHIL_COLORS).length % PALETTE.length];
+  return PHIL_COLORS[key];
+}
+
+const REL_CLASS = { '張力':'rel-c-tension', '呼應':'rel-c-resonance', '批判':'rel-c-critique', '繼承':'rel-c-inheritance', '對話':'rel-c-dialogue' };
+
+// generic longest-match-first name linkifier against an arbitrary name->id map
+function linkifyNames(text, nameToId, jumpAttr, excludeId){
+  if(!text) return '';
+  const spans = scanNameMatches(text, nameToId);
+  if(!spans.length) return escapeHtml(text);
+  let html = ''; let cursor = 0;
+  for(const sp of spans){
+    if(sp.start > cursor) html += escapeHtml(text.slice(cursor, sp.start));
+    if(sp.id && sp.id !== excludeId){
+      html += `<span class="rel-link" data-${jumpAttr}="${sp.id}">${escapeHtml(sp.text)}</span>`;
+    } else {
+      html += escapeHtml(sp.text);
+    }
+    cursor = sp.end;
+  }
+  if(cursor < text.length) html += escapeHtml(text.slice(cursor));
+  return html;
+}
+
+function cardNameMap(){
+  const m = new Map();
+  CARDS.forEach(c => m.set(c.name_zh, c.id));
+  return m;
+}
+
+function findTargetCard(conceptText, excludeId){
+  if(!conceptText) return null;
+  const trimmed = conceptText.trim();
+  const exact = CARDS.find(c => c.id !== excludeId && c.name_zh === trimmed);
+  if(exact) return exact;
+  let best = null;
+  for(const c of CARDS){
+    if(c.id === excludeId || !c.name_zh) continue;
+    if(trimmed.includes(c.name_zh)){
+      if(!best || c.name_zh.length > best.name_zh.length) best = c;
+    }
+  }
+  return best;
+}
+
+// ---------- backlinks (自動雙向連結索引) ----------
+// 建一次、存在記憶體：掃過所有卡片/哲學家自己宣告的 relations，
+// 反向登記「誰提到了我」，讓還沒被回補關係的舊卡也能被新卡的宣告自動連上。
+function buildCardBacklinks(){
+  const map = new Map();
+  CARDS.forEach(sourceCard => {
+    (sourceCard.relations||[]).forEach(rel => {
+      const target = findTargetCard(rel.concept, sourceCard.id);
+      if(target){
+        if(!map.has(target.id)) map.set(target.id, []);
+        map.get(target.id).push({ sourceId: sourceCard.id, sourceName: sourceCard.name_zh, type: rel.type, text: rel.text });
+      }
+    });
+  });
+  return map;
+}
+function buildPhilBacklinks(){
+  const map = new Map();
+  PHILOSOPHERS.forEach(sourceP => {
+    (sourceP.relations||[]).forEach(rel => {
+      const target = findTargetPhil(rel.name, sourceP.id);
+      if(target){
+        if(!map.has(target.id)) map.set(target.id, []);
+        map.get(target.id).push({ sourceId: sourceP.id, sourceName: sourceP.name_zh, type: rel.type, text: rel.text });
+      }
+    });
+  });
+  return map;
+}
+// 去重：若目標卡自己已經宣告了指回來源的關係（雙方都手動寫過），
+// 反向連結區塊就不重複顯示——只浮現「單向、還沒被回補」的引用，這才是這個功能真正的價值。
+function backlinksForCard(cardId){
+  const all = CARD_BACKLINKS.get(cardId) || [];
+  const card = CARDS.find(c=>c.id===cardId);
+  if(!card) return [];
+  const declared = new Set(
+    (card.relations||[]).map(r => { const t = findTargetCard(r.concept, cardId); return t ? t.id : null; }).filter(Boolean)
+  );
+  return all.filter(b => !declared.has(b.sourceId));
+}
+function backlinksForPhil(philId){
+  const all = PHIL_BACKLINKS.get(philId) || [];
+  const phil = PHILOSOPHERS.find(p=>p.id===philId);
+  if(!phil) return [];
+  const declared = new Set(
+    (phil.relations||[]).map(r => { const t = findTargetPhil(r.name, philId); return t ? t.id : null; }).filter(Boolean)
+  );
+  return all.filter(b => !declared.has(b.sourceId));
+}
+function backlinksHtml(links, jumpAttr, jumpTab){
+  if(!links.length) return '';
+  return `
+    <div class="sec">
+      <h3>被提及於（反向關聯・自動生成）</h3>
+      ${links.map(l => {
+        const cls = REL_CLASS[l.type] || 'rel-c-dialogue';
+        return `
+          <div class="rel ${cls}">
+            <span class="rel-dot"></span>
+            <span><span class="rel-type">[${escapeHtml(l.type)}]</span><span class="rel-link" data-${jumpAttr}="${l.sourceId}">${escapeHtml(l.sourceName)}<span class="rel-jump-icon">↳</span></span>：${escapeHtml(l.text)}</span>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// ---------- CARD rendering ----------
+function relHtml(rel, ownerId){
+  const cls = REL_CLASS[rel.type] || 'rel-c-dialogue';
+  const target = findTargetCard(rel.concept, ownerId);
+  const conceptHtml = target
+    ? `<span class="rel-link" data-jump="${target.id}">${escapeHtml(rel.concept)}<span class="rel-jump-icon">↳</span></span>`
+    : escapeHtml(rel.concept);
+  const philHtml = linkifyNames(rel.philosopher, philNameMap(), 'jump-phil', null);
+  return `
+    <div class="rel ${cls}">
+      <span class="rel-dot"></span>
+      <span><span class="rel-type">[${escapeHtml(rel.type)}]</span>${conceptHtml}${rel.philosopher ? `／${philHtml}` : ''}：${escapeHtml(rel.text)}</span>
+    </div>`;
+}
+
+function cardMatches(card){
+  const f = state.filters;
+  if(f.philosopher && philKey(card.philosopher) !== f.philosopher) return false;
+  if(f.topic && !card.topics.includes(f.topic)) return false;
+  if(f.tradition && !card.traditions.includes(f.tradition)) return false;
+  if(f.status){
+    const st = lsGet(card.id, 'status', '未複習');
+    if(st !== f.status) return false;
+  }
+  const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if(!tokens.length) return true;
+  const hay = [card.name_zh, card.name_orig, card.philosopher, card.source,
+    ...(card.aliases||[]), ...(card.topics||[]), ...(card.traditions||[]), card.definition,
+    ...(card.expand||[]), ...(card.life||[])].join(' ').toLowerCase();
+  return tokens.every(t => hay.includes(t));
+}
+
+function cardHtml(card){
+  const isOpen = !!state.open[card.id];
+  const reflection = lsGet(card.id, 'reflection', '');
+  const status = lsGet(card.id, 'status', '未複習');
+  const lastTouched = lsGet(card.id, 'lastTouched', '');
+  const savedNote = reflection ? `已於本機儲存重述（${reflection.length} 字）` : '尚未填寫重述';
+  const philLinked = linkifyNames(card.philosopher, philNameMap(), 'jump-phil', null);
+
+  return `
+  <div class="card ${isOpen?'open':''}" data-id="${card.id}" id="${card.id}">
+    <div class="card-head" data-toggle="${card.id}">
+      <div class="card-tab" style="background:${philColor(card.philosopher)}"></div>
+      <div class="card-main">
+        <div class="card-name-row">
+          <span class="card-name">${escapeHtml(card.name_zh)}</span>
+          ${card.name_orig ? `<span class="card-orig">${escapeHtml(card.name_orig)}</span>` : ''}
+        </div>
+        <div class="card-sub">${philLinked}</div>
+        <div class="card-def">${escapeHtml(card.definition)}</div>
+        <div class="card-tags">
+          ${card.traditions.map(t=>`<span class="tag-pill tradition">${escapeHtml(t)}</span>`).join('')}
+          ${card.topics.map(t=>`<span class="tag-pill">#${escapeHtml(t)}</span>`).join('')}
+        </div>
+      </div>
+      <div class="card-stamp">
+        建卡 ${escapeHtml(card.date)}
+        <div class="touched">${timeAgo(lastTouched)}</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="sec"><h3>出處</h3><p>${escapeHtml(card.source)}</p></div>
+      ${card.context ? `<div class="sec"><h3>本次脈絡</h3><p>${escapeHtml(card.context)}</p></div>` : ''}
+      <div class="sec"><h3>完整展開</h3>${card.expand.map(p=>`<p>${mdInline(escapeHtml(p))}</p>`).join('')}</div>
+      <div class="sec"><h3>概念關係</h3>${card.relations.map(r=>relHtml(r, card.id)).join('')}</div>
+      ${backlinksHtml(backlinksForCard(card.id), 'jump', 'cards')}
+      <div class="sec"><h3>這概念在生活裡的樣子</h3>${card.life.map(p=>`<p>${mdInline(escapeHtml(p))}</p>`).join('')}</div>
+      <div class="sec"><h3>別名</h3><p>${card.aliases.map(escapeHtml).join(' ／ ')}</p></div>
+      <div class="sec">
+        <h3>我的重述（本機草稿）</h3>
+        <textarea class="reflection" data-id="${card.id}" placeholder="用自己的話重新說一次這個概念…">${escapeHtml(reflection)}</textarea>
+        <div class="save-row">
+          <div class="save-state" data-save="${card.id}">${savedNote}</div>
+          <button class="archive-btn" data-archive="${card.id}" data-kind="card">封存為紀錄</button>
+        </div>
+        <div class="history-toggle" data-history-toggle="${card.id}" data-kind="card">歷史紀錄（${getHistory(LS_PREFIX, card.id).length}）▸</div>
+        <div class="history-list" id="hist-card-${card.id}" style="display:none">${historyListHtml(LS_PREFIX, card.id)}</div>
+        <div class="status-row">
+          ${['未複習','已重述','需重讀'].map(s => `
+            <button class="status-btn ${s===status?'active':''}" data-status="${card.id}" data-value="${s}">${s}</button>
+          `).join('')}
+        </div>
+        <button class="read-btn" data-touch="${card.id}">我剛讀過</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ---------- PHILOSOPHER rendering ----------
+function philRelHtml(rel, ownerId){
+  const cls = REL_CLASS[rel.type] || 'rel-c-dialogue';
+  const target = findTargetPhil(rel.name, ownerId);
+  const nameHtml = target
+    ? `<span class="rel-link" data-jump-phil="${target.id}">${escapeHtml(rel.name)}<span class="rel-jump-icon">↳</span></span>`
+    : escapeHtml(rel.name);
+  return `
+    <div class="rel ${cls}">
+      <span class="rel-dot"></span>
+      <span><span class="rel-type">[${escapeHtml(rel.type)}]</span>${nameHtml}：${escapeHtml(rel.text)}</span>
+    </div>`;
+}
+
+function philMatches(phil){
+  const f = state.filters;
+  if(f.philTradition && !phil.traditions.includes(f.philTradition)) return false;
+  const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if(!tokens.length) return true;
+  const hay = [phil.name_zh, phil.name_orig, phil.dates, ...(phil.traditions||[]), phil.intro,
+    ...(phil.core_concepts||[]), ...(phil.background||[])].join(' ').toLowerCase();
+  return tokens.every(t => hay.includes(t));
+}
+
+function relatedCards(philId){
+  const phil = PHILOSOPHERS.find(p=>p.id===philId);
+  if(!phil) return [];
+  return CARDS.filter(c => matchedPhilIds(c.philosopher).includes(phil.id));
+}
+
+function philHtml(phil){
+  const isOpen = !!state.open[phil.id];
+  const note = philLsGet(phil.id, 'note', '');
+  const cards = relatedCards(phil.id);
+  return `
+  <div class="card ${isOpen?'open':''}" data-id="${phil.id}" id="${phil.id}">
+    <div class="card-head" data-toggle="${phil.id}">
+      <div class="card-tab" style="background:${philColor(phil.name_zh)}"></div>
+      <div class="card-main">
+        <div class="card-name-row">
+          <span class="card-name">${escapeHtml(phil.name_zh)}</span>
+          <span class="card-orig">${escapeHtml(phil.name_orig)}</span>
+          <span class="phil-dates">${escapeHtml(phil.dates)}</span>
+        </div>
+        <div class="card-def">${escapeHtml(phil.intro)}</div>
+        <div class="card-tags">
+          ${phil.traditions.map(t=>`<span class="tag-pill tradition">${escapeHtml(t)}</span>`).join('')}
+          ${cards.length ? `<span class="tag-pill">${cards.length} 張相關卡片</span>` : ''}
+        </div>
+      </div>
+      <span class="chev">▸</span>
+    </div>
+    <div class="card-body">
+      <div class="sec"><h3>學術脈絡</h3>${phil.background.map(p=>`<p>${mdInline(escapeHtml(p))}</p>`).join('')}</div>
+      <div class="sec"><h3>核心概念</h3><ul>${phil.core_concepts.map(c=>`<li>${mdInline(escapeHtml(c))}</li>`).join('')}</ul></div>
+      <div class="sec"><h3>與其他哲學家的關聯</h3>${phil.relations.map(r=>philRelHtml(r, phil.id)).join('')}</div>
+      ${backlinksHtml(backlinksForPhil(phil.id), 'jump-phil', 'philosophers')}
+      ${cards.length ? `<div class="sec"><h3>相關概念卡</h3>${cards.map(c=>`
+        <div class="rel">
+          <span class="rel-dot" style="background:${philColor(phil.name_zh)}"></span>
+          <span><span class="rel-link" data-jump-to-card="${c.id}">${escapeHtml(c.name_zh)}</span>——${escapeHtml(c.definition)}</span>
+        </div>`).join('')}</div>` : ''}
+      <div class="sec"><h3>入門書單</h3><ul>${phil.intro_reading.map(r=>`<li>${mdInline(escapeHtml(r))}</li>`).join('')}</ul></div>
+      <div class="sec"><h3>進階書單</h3><ul>${phil.advanced_reading.map(r=>`<li>${mdInline(escapeHtml(r))}</li>`).join('')}</ul></div>
+      <div class="sec">
+        <h3>我的筆記（本機草稿）</h3>
+        <textarea class="reflection" data-phil-id="${phil.id}" placeholder="關於這個人的筆記…">${escapeHtml(note)}</textarea>
+        <div class="save-row">
+          <div class="save-state"></div>
+          <button class="archive-btn" data-archive="${phil.id}" data-kind="phil">封存為紀錄</button>
+        </div>
+        <div class="history-toggle" data-history-toggle="${phil.id}" data-kind="phil">歷史紀錄（${getHistory(LS_PHIL_PREFIX, phil.id).length}）▸</div>
+        <div class="history-list" id="hist-phil-${phil.id}" style="display:none">${historyListHtml(LS_PHIL_PREFIX, phil.id)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ---------- filter modal ----------
+function activeFilterCount(){
+  const f = state.filters;
+  return state.tab === 'cards'
+    ? ['philosopher','topic','tradition','status'].filter(k=>f[k]).length
+    : ['philTradition'].filter(k=>f[k]).length;
+}
+
+function buildFilterModal(){
+  const body = document.getElementById('filterModalBody');
+  if(state.tab === 'cards'){
+    const philCounts = {}; CARDS.forEach(c => { const k = philKey(c.philosopher); philCounts[k]=(philCounts[k]||0)+1; });
+    const topicCounts = {}; CARDS.forEach(c => c.topics.forEach(t => topicCounts[t]=(topicCounts[t]||0)+1));
+    const tradCounts = {}; CARDS.forEach(c => c.traditions.forEach(t => tradCounts[t]=(tradCounts[t]||0)+1));
+    const statusCounts = {'未複習':0,'已重述':0,'需重讀':0};
+    CARDS.forEach(c => { const s = lsGet(c.id,'status','未複習'); statusCounts[s] = (statusCounts[s]||0)+1; });
+
+    const section = (title, key, counts) => `
+      <div class="filter-section">
+        <h3>${title}</h3>
+        <div class="chip-wrap">
+          ${uniqueSorted(Object.keys(counts)).map(v => `
+            <span class="chip ${state.filters[key]===v?'active':''}" data-fkey="${key}" data-fval="${escapeAttr(v)}">${escapeHtml(v)} (${counts[v]})</span>
+          `).join('')}
+        </div>
+      </div>`;
+
+    body.innerHTML = `
+      <h2>篩選</h2>
+      ${section('哲學家', 'philosopher', philCounts)}
+      ${section('主題', 'topic', topicCounts)}
+      ${section('傳統', 'tradition', tradCounts)}
+      ${section('狀態', 'status', statusCounts)}
+    `;
+  } else {
+    const tradCounts = {}; PHILOSOPHERS.forEach(p => p.traditions.forEach(t => tradCounts[t]=(tradCounts[t]||0)+1));
+    body.innerHTML = `
+      <h2>篩選</h2>
+      <div class="filter-section">
+        <h3>傳統</h3>
+        <div class="chip-wrap">
+          ${uniqueSorted(Object.keys(tradCounts)).map(v => `
+            <span class="chip ${state.filters.philTradition===v?'active':''}" data-fkey="philTradition" data-fval="${escapeAttr(v)}">${escapeHtml(v)} (${tradCounts[v]})</span>
+          `).join('')}
+        </div>
+      </div>`;
+  }
+  body.querySelectorAll('[data-fkey]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const k = chip.dataset.fkey, v = chip.dataset.fval;
+      state.filters[k] = state.filters[k] === v ? null : v;
+      buildFilterModal();
+      render();
+    });
+  });
+}
+document.getElementById('filterBtn').addEventListener('click', () => {
+  buildFilterModal();
+  document.getElementById('filterModalMask').classList.add('show');
+});
+document.getElementById('filterModalMask').addEventListener('click', e => {
+  if(e.target.id === 'filterModalMask') e.currentTarget.classList.remove('show');
+});
+
+function updateFilterUI(){
+  const n = activeFilterCount();
+  const badge = document.getElementById('filterBadge');
+  badge.style.display = n>0 ? 'inline-block' : 'none';
+  badge.textContent = n;
+  document.getElementById('filterBtn').classList.toggle('active', n>0);
+
+  const pills = document.getElementById('activePills');
+  const f = state.filters;
+  const labels = state.tab === 'cards'
+    ? [['philosopher','哲學家'],['topic','主題'],['tradition','傳統'],['status','狀態']]
+    : [['philTradition','傳統']];
+  let html = '';
+  labels.forEach(([key,label]) => {
+    if(f[key]) html += `<span class="pill" data-clear="${key}">${label}：${escapeHtml(f[key])} ✕</span>`;
+  });
+  pills.innerHTML = html;
+  pills.querySelectorAll('[data-clear]').forEach(p => {
+    p.addEventListener('click', () => { state.filters[p.dataset.clear] = null; render(); });
+  });
+}
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    state.tab = t.dataset.tab;
+    state.query = ''; document.getElementById('search').value = '';
+    document.getElementById('clearBtn').classList.remove('show');
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x===t));
+    document.getElementById('search').placeholder = state.tab==='cards' ? '搜尋概念、別名、哲學家、標籤…' : '搜尋哲學家姓名、傳統…';
+    document.getElementById('reviewBtn').style.display = state.tab==='cards' ? '' : 'none';
+    render();
+  });
+});
+
+// ---------- search ----------
+document.getElementById('search').addEventListener('input', e => {
+  state.query = e.target.value;
+  document.getElementById('clearBtn').classList.toggle('show', !!e.target.value);
+  render();
+});
+document.getElementById('clearBtn').addEventListener('click', () => {
+  document.getElementById('search').value = ''; state.query='';
+  document.getElementById('clearBtn').classList.remove('show');
+  render();
+});
+
+// ---------- expand/collapse all ----------
+document.getElementById('collapseAllBtn').addEventListener('click', () => {
+  const items = state.tab === 'cards' ? CARDS : PHILOSOPHERS;
+  items.forEach(i => { state.open[i.id] = false; });
+  render();
+});
+
+// ---------- back navigation ----------
+function updateBackButton(){
+  const btn = document.getElementById('backBtn');
+  btn.style.display = navHistory.length > 0 ? '' : 'none';
+}
+function pushHistory(){
+  navHistory.push({ tab: state.tab, scrollY: win_scrollY(), filters: {...state.filters}, query: state.query });
+}
+function win_scrollY(){ return (typeof window !== 'undefined' && window.scrollY) || 0; }
+document.getElementById('backBtn').addEventListener('click', () => {
+  if(navHistory.length === 0) return;
+  const prev = navHistory.pop();
+  state.tab = prev.tab;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.tab===prev.tab));
+  document.getElementById('search').placeholder = prev.tab==='cards' ? '搜尋概念、別名、哲學家、標籤…' : '搜尋哲學家姓名、傳統…';
+  document.getElementById('reviewBtn').style.display = prev.tab==='cards' ? '' : 'none';
+  state.query = prev.query; document.getElementById('search').value = prev.query;
+  document.getElementById('clearBtn').classList.toggle('show', !!prev.query);
+  state.filters = prev.filters;
+  render();
+  updateBackButton();
+  requestAnimationFrame(() => { window.scrollTo(0, prev.scrollY); });
+});
+
+// ---------- jump ----------
+function switchTab(tab){
+  if(state.tab === tab) return;
+  state.tab = tab;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.tab===tab));
+  document.getElementById('search').placeholder = tab==='cards' ? '搜尋概念、別名、哲學家、標籤…' : '搜尋哲學家姓名、傳統…';
+  document.getElementById('reviewBtn').style.display = tab==='cards' ? '' : 'none';
+}
+
+function jumpTo(targetId, targetTab){
+  pushHistory();
+  switchTab(targetTab);
+  state.query = ''; document.getElementById('search').value = '';
+  document.getElementById('clearBtn').classList.remove('show');
+  if(targetTab === 'cards'){
+    state.filters = { philosopher:null, topic:null, tradition:null, status:null, philTradition: state.filters.philTradition };
+  } else {
+    state.filters = { philosopher:null, topic:null, tradition:null, status:null, philTradition:null };
+  }
+  state.open[targetId] = true;
+  render();
+  updateBackButton();
+  requestAnimationFrame(() => {
+    const el = document.getElementById(targetId);
+    if(el){
+      if(typeof el.scrollIntoView === 'function') el.scrollIntoView({behavior:'smooth', block:'start'});
+      el.classList.add('flash');
+      setTimeout(()=> el.classList.remove('flash'), 1200);
+    }
+  });
+}
+
+// ---------- random browse ----------
+let lastRandomCardId = null;
+document.getElementById('randomBtn').addEventListener('click', () => {
+  const pool = CARDS.length > 1 && lastRandomCardId
+    ? CARDS.filter(card => card.id !== lastRandomCardId)
+    : CARDS;
+  if(pool.length === 0) return;
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  lastRandomCardId = target.id;
+  jumpTo(target.id, 'cards');
+});
+
+// ---------- render ----------
+function render(){
+  updateFilterUI();
+  const items = state.tab === 'cards' ? CARDS.filter(cardMatches) : PHILOSOPHERS.filter(philMatches);
+  document.getElementById('count').textContent = `${items.length} 項`;
+  const list = document.getElementById('list');
+  if(items.length === 0){
+    list.innerHTML = `<div class="empty">沒有項目符合目前的搜尋與篩選。<br>試試看拿掉一個篩選條件，或換個關鍵字。</div>`;
+    return;
+  }
+  list.innerHTML = items.map(state.tab==='cards' ? cardHtml : philHtml).join('');
+  // 事件綁定改為委派（見下方 #list 的單一委派監聽器），這裡不再逐一綁定。
+}
+
+// ---------- 事件委派：整個 #list 只掛一組監聽器 ----------
+// 展開/收合、狀態切換、封存、歷史紀錄開關都走局部 DOM 更新，不觸發 render()；
+// 只有真正需要換一批項目的操作（跳轉、篩選、搜尋）才呼叫 render()。
+const listEl = document.getElementById('list');
+
+listEl.addEventListener('click', e => {
+  // 概念卡跳轉（優先於 card-head 展開，避免點擊卡片標題列上的連結只觸發收合）
+  const jumpEl = e.target.closest('[data-jump]');
+  if(jumpEl){ e.stopPropagation(); jumpTo(jumpEl.dataset.jump, 'cards'); return; }
+
+  // 哲學家跳轉
+  const jumpPhilEl = e.target.closest('[data-jump-phil]');
+  if(jumpPhilEl){ e.stopPropagation(); jumpTo(jumpPhilEl.dataset.jumpPhil, 'philosophers'); return; }
+
+  // 哲學家主頁裡「相關概念卡」跳轉
+  const jumpToCardEl = e.target.closest('[data-jump-to-card]');
+  if(jumpToCardEl){ e.stopPropagation(); jumpTo(jumpToCardEl.dataset.jumpToCard, 'cards'); return; }
+
+  // 展開／收合：只切 class，不重繪
+  const head = e.target.closest('[data-toggle]');
+  if(head){
+    const id = head.dataset.toggle;
+    const cardEl = document.getElementById(id);
+    state.open[id] = !state.open[id];
+    if(cardEl) cardEl.classList.toggle('open', state.open[id]);
+    return;
+  }
+
+  // 複習狀態按鈕：局部更新同一組按鈕的 active 樣式 + 卡片右上角時間戳
+  const statusBtn = e.target.closest('[data-status]');
+  if(statusBtn){
+    e.stopPropagation();
+    const id = statusBtn.dataset.status, val = statusBtn.dataset.value;
+    lsSet(id, 'status', val);
+    touch(id);
+    statusBtn.parentElement.querySelectorAll('.status-btn').forEach(b => b.classList.toggle('active', b.dataset.value === val));
+    const cardEl = document.getElementById(id);
+    const touchedEl = cardEl && cardEl.querySelector('.touched');
+    if(touchedEl) touchedEl.textContent = timeAgo(lsGet(id,'lastTouched',''));
+    return;
+  }
+
+  // 「我剛讀過」：局部更新時間戳
+  const touchBtn = e.target.closest('[data-touch]');
+  if(touchBtn){
+    e.stopPropagation();
+    const id = touchBtn.dataset.touch;
+    touch(id);
+    const cardEl = document.getElementById(id);
+    const touchedEl = cardEl && cardEl.querySelector('.touched');
+    if(touchedEl) touchedEl.textContent = timeAgo(lsGet(id,'lastTouched',''));
+    return;
+  }
+
+  // 封存重述為歷史紀錄：局部更新歷史清單與筆數
+  const archiveBtn = e.target.closest('[data-archive]');
+  if(archiveBtn){
+    e.stopPropagation();
+    const id = archiveBtn.dataset.archive;
+    const kind = archiveBtn.dataset.kind; // 'card' | 'phil'
+    const prefix = kind === 'phil' ? LS_PHIL_PREFIX : LS_PREFIX;
+    const field = kind === 'phil' ? 'note' : 'reflection';
+    const text = kind === 'phil' ? philLsGet(id, field, '') : lsGet(id, field, '');
+    const ok = archiveReflection(prefix, id, text);
+    const histListEl = document.getElementById(`hist-${kind}-${id}`);
+    const toggleEl = listEl.querySelector(`[data-history-toggle="${id}"][data-kind="${kind}"]`);
+    if(histListEl) histListEl.innerHTML = historyListHtml(prefix, id);
+    if(toggleEl){
+      const n = getHistory(prefix, id).length;
+      const isOpen = histListEl && histListEl.style.display !== 'none';
+      toggleEl.textContent = `歷史紀錄（${n}）${isOpen ? '▾' : '▸'}`;
+      if(ok && histListEl){ histListEl.style.display = 'block'; toggleEl.textContent = `歷史紀錄（${n}）▾`; }
+    }
+    return;
+  }
+
+  // 展開／收合歷史紀錄清單
+  const histToggle = e.target.closest('[data-history-toggle]');
+  if(histToggle){
+    e.stopPropagation();
+    const id = histToggle.dataset.historyToggle, kind = histToggle.dataset.kind;
+    const histListEl = document.getElementById(`hist-${kind}-${id}`);
+    if(!histListEl) return;
+    const nowOpen = histListEl.style.display === 'none';
+    histListEl.style.display = nowOpen ? 'block' : 'none';
+    const n = kind === 'phil' ? getHistory(LS_PHIL_PREFIX, id).length : getHistory(LS_PREFIX, id).length;
+    histToggle.textContent = `歷史紀錄（${n}）${nowOpen ? '▾' : '▸'}`;
+    return;
+  }
+});
+
+listEl.addEventListener('click', e => {
+  if(e.target.tagName === 'TEXTAREA') e.stopPropagation();
+}, true);
+
+listEl.addEventListener('input', e => {
+  const t = e.target;
+  if(t.matches('textarea.reflection[data-id]')){
+    lsSet(t.dataset.id, 'reflection', t.value);
+    const note = listEl.querySelector(`[data-save="${t.dataset.id}"]`);
+    if(note) note.textContent = t.value ? `已於本機儲存重述（${t.value.length} 字）` : '尚未填寫重述';
+  } else if(t.matches('textarea.reflection[data-phil-id]')){
+    philLsSet(t.dataset.philId, 'note', t.value);
+  }
+});
+
+// ---------- today's review ----------
+function buildReviewQueue(n=5){
+  const tiers = [
+    CARDS.filter(c => lsGet(c.id,'status','未複習') === '需重讀'),
+    CARDS.filter(c => lsGet(c.id,'status','未複習') === '未複習'),
+    CARDS.filter(c => lsGet(c.id,'status','未複習') === '已重述'),
+  ];
+  const byOldest = (a,b) => {
+    const ta = Number(lsGet(a.id,'lastTouched','0'));
+    const tb = Number(lsGet(b.id,'lastTouched','0'));
+    return ta - tb; // 0 (never touched) sorts first
+  };
+  let queue = [];
+  for(const tier of tiers){
+    tier.sort(byOldest);
+    for(const c of tier){
+      if(queue.length >= n) break;
+      queue.push(c);
+    }
+    if(queue.length >= n) break;
+  }
+  return queue;
+}
+document.getElementById('reviewBtn').addEventListener('click', () => {
+  const queue = buildReviewQueue(5);
+  const listEl = document.getElementById('reviewList');
+  if(queue.length === 0){
+    listEl.innerHTML = `<div class="empty">卡片庫是空的。</div>`;
+  } else {
+    listEl.innerHTML = queue.map(c => {
+      const status = lsGet(c.id,'status','未複習');
+      const lastTouched = lsGet(c.id,'lastTouched','');
+      return `<div class="review-item" data-review-jump="${c.id}">
+        <div class="ri-main"><div class="ri-name">${escapeHtml(c.name_zh)}</div><div class="ri-def">${escapeHtml(c.definition)}</div></div>
+        <div class="ri-badge">${escapeHtml(status)}<br>${timeAgo(lastTouched)}</div>
+      </div>`;
+    }).join('');
+    listEl.querySelectorAll('[data-review-jump]').forEach(el => {
+      el.addEventListener('click', () => {
+        document.getElementById('reviewModalMask').classList.remove('show');
+        jumpTo(el.dataset.reviewJump, 'cards');
+      });
+    });
+  }
+  document.getElementById('reviewModalMask').classList.add('show');
+});
+document.getElementById('reviewModalMask').addEventListener('click', e => {
+  if(e.target.id === 'reviewModalMask') e.currentTarget.classList.remove('show');
+});
+
+// ---------- export ----------
+document.getElementById('exportBtn').addEventListener('click', () => {
+  let out = `哲學概念庫｜本機重述匯出\n匯出時間：${new Date().toLocaleString('zh-TW')}\n\n`;
+  let any = false;
+  CARDS.forEach(c => {
+    const reflection = lsGet(c.id, 'reflection', '');
+    const status = lsGet(c.id, 'status', '未複習');
+    if(reflection || status !== '未複習'){
+      any = true;
+      out += `## ${c.name_zh}｜${c.name_orig}\n複習狀態：${status}\n我的重述：${reflection || '（未填寫）'}\n\n`;
+    }
+  });
+  PHILOSOPHERS.forEach(p => {
+    const note = philLsGet(p.id, 'note', '');
+    if(note){ any = true; out += `## [哲學家] ${p.name_zh}\n我的筆記：${note}\n\n`; }
+  });
+  if(!any) out += '（目前沒有任何本機草稿。先在卡片或哲學家頁面裡寫點東西再匯出。）';
+  document.getElementById('exportText').value = out;
+  document.getElementById('exportModalMask').classList.add('show');
+});
+document.getElementById('closeExport').addEventListener('click', () => document.getElementById('exportModalMask').classList.remove('show'));
+document.getElementById('exportModalMask').addEventListener('click', e => { if(e.target.id === 'exportModalMask') e.currentTarget.classList.remove('show'); });
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const ta = document.getElementById('exportText');
+  ta.select(); ta.setSelectionRange(0, 999999);
+  document.execCommand('copy');
+  document.getElementById('copyBtn').textContent = '已複製';
+  setTimeout(()=> document.getElementById('copyBtn').textContent = '複製全部', 1500);
+});
+
+CARD_BACKLINKS = buildCardBacklinks();
+PHIL_BACKLINKS = buildPhilBacklinks();
+render();
+
+</script>
+</body>
+</html>

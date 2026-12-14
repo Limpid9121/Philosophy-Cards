@@ -1,0 +1,50 @@
+{
+  "source_dir": "G:\\我的雲端硬碟\\哲學概念庫",
+  "cards_subdir": "cards",
+  "philosophers_subdir": "philosophers",
+  "exclude_globs": [
+    "*_old*",
+    "*.tmp",
+    "*.bak",
+    "desktop.ini",
+    ".DS_Store",
+    "Thumbs.db"
+  ],
+  "template_path": "templates/index.template.html",
+  "id_map_path": "data/id_map.json",
+  "output_html": "index.html",
+  "output_cards_csv": "哲學概念索引.csv",
+  "output_philosophers_csv": "哲學家索引.csv",
+  "lint_report_path": "lint_report.md",
+  "definition_max_chars": 40,
+  "valid_topics": [
+    "本體論",
+    "認識論",
+    "倫理",
+    "政治",
+    "美學",
+    "語言",
+    "主體",
+    "時間",
+    "空間",
+    "權力",
+    "慾望"
+  ],
+  "valid_relation_types": [
+    "張力",
+    "呼應",
+    "批判",
+    "繼承",
+    "對話"
+  ],
+  "valid_statuses": [
+    "定稿",
+    "暫定"
+  ],
+  "phil_extra_aliases": {
+    "布魯諾拉圖": ["布魯諾·拉圖", "布魯諾・拉圖", "拉圖"],
+    "羅蘭巴特": ["羅蘭·巴特", "羅蘭・巴特", "巴特"],
+    "史碧娃克": ["史畢瓦克", "史碧瓦克"],
+    "雷克維茲": ["雷克維茨"]
+  }
+}
