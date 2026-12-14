@@ -6,7 +6,7 @@
 
 ## 現在的狀態
 
-**concept-card Skill（優化版）**　2026-12-15 Brandon 同意以[新版原稿](skills/concept-card/SKILL.md)取代 philosophy-card 2.0-rc1，沿用原名 concept-card。骨架取自 2.0 的公私雙層、共同思辨與分段授權，並補回舊版的切卡原則、別名、關係型別說明等寫卡要領。兩個模板已通過現有解析器與健檢。安裝檔 `concept-card.skill` 已交付 Brandon，**尚未安裝，也未在任何平台用真實對話實測**。原稿不含 `catalog.txt`，打包時依[版本維護](docs/plans/002-Philosophy-Card-2.0.md#版本維護與退出)從公開索引產生後放入 `references/`。私人資料夾、原卡與公開網頁均未更動。下方甲至癸及網站驗收為先前工作。
+**concept-card Skill（優化版）**　2026-12-15 Brandon 同意以[新版原稿](skills/concept-card/SKILL.md)取代 philosophy-card 2.0-rc1，沿用原名 concept-card。骨架取自 2.0 的公私雙層、共同思辨與分段授權，並補回舊版的切卡原則、別名、關係型別說明等寫卡要領。兩個模板已通過現有解析器與健檢。2026-12-15 依 Brandon 要求裝進 Claude Code 與 Antigravity 的全域資料夾，位置、更新及復原方法見中央大腦《工具清冊》。Claude 對話已列出新版，**尚未用真實對話實測**，Antigravity 未驗證載入，Codex 未安裝。原稿不含 `catalog.txt`，打包時依[版本維護](docs/plans/002-Philosophy-Card-2.0.md#版本維護與退出)從公開索引產生後放入 `references/`。私人資料夾、原卡與公開網頁均未更動。下方甲至癸及網站驗收為先前工作。
 
 Phase 1 與 Phase 2 已完成。2026-12-15 Brandon 明確要求「開始修改雲端原卡」，本次依本機「雲端修正清單.md」甲至壬定稿，僅將 268 處修正寫入 G 槽的 61 張概念卡與 11 份哲學家主頁。原始 ZIP、套用清單及各檔修改前後 SHA-256 已留在雲端與 repo 以外，本機清單記載備份位置。寫入後 72 檔讀回符合定稿，其餘 180 檔與原文相同。驗證範圍為 Google Drive 掛載目錄，未另查伺服器端版本。
 
@@ -19,12 +19,12 @@ Phase 1 與 Phase 2 已完成。2026-12-15 Brandon 明確要求「開始修改�
 ## 下一步
 
 1. 甲至癸均已套用，勿重複寫入。下次依一般流程從唯讀來源同步。
-2. concept-card 安裝後，先用一個未分享的對話和虛構資料，分開驗證載入卡目、自然提議及公私界線。情境與停用條件見[設計文件](docs/plans/002-Philosophy-Card-2.0.md#試用與停用條件)。
+2. concept-card 先用一個未分享的對話和虛構資料，分開驗證載入卡目、自然提議及公私界線。情境與停用條件見[設計文件](docs/plans/002-Philosophy-Card-2.0.md#試用與停用條件)。
 3. 網站 Phase 3 仍待討論，包括本機 `localStorage` JSON 匯出／匯入，以及可選的格式正規化輔助工具。
 
 ## 等 Brandon 做的事
 
-- 安裝新版 concept-card。先停用舊的 concept-card，也不要同時啟用 philosophy-card。要在閒聊時補例，另把 `daily.md` 貼進聊天專案的指令，並附上 `catalog.txt`。
+- 在 Claude 介面停用帳號上的舊版 concept-card 外掛。claude.ai 網頁與手機要用新版時，另上傳 `concept-card.skill`，不要同時啟用 philosophy-card。要在閒聊時補例，另把 `daily.md` 貼進聊天專案的指令，並附上 `catalog.txt`。
 - 可於手機開啟線上版，抽查深色畫面、卡片與哲學家跳轉手感，以及原有筆記。
 
 ## 已做的決定
