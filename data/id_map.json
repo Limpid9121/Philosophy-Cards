@@ -1,6 +1,6 @@
 {
   "next_card_num": 210,
-  "next_phil_num": 45,
+  "next_phil_num": 46,
   "cards": {
     "內在自然的宰制": "card-01",
     "犧牲即交換": "card-02",
@@ -466,7 +466,8 @@
     "克里斯蒂・多特森": "phil-41",
     "雅克・拉岡": "phil-42",
     "阿里耶拉・艾莎・阿祖萊": "phil-43",
-    "西蒙東": "phil-44"
+    "西蒙東": "phil-44",
+    "黑格爾": "phil-45"
   },
   "phil_files": {
     "傅柯_Michel_Foucault.md": "phil-11",
@@ -512,6 +513,7 @@
     "霍克海默_Max_Horkheimer.md": "phil-01",
     "韓炳哲_Byung-Chul_Han.md": "phil-21",
     "馬庫色_Herbert_Marcuse.md": "phil-03",
-    "齊澤克_Slavoj_Zizek.md": "phil-18"
+    "齊澤克_Slavoj_Zizek.md": "phil-18",
+    "黑格爾_Georg_Wilhelm_Friedrich_Hegel.md": "phil-45"
   }
 }
