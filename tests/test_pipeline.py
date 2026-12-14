@@ -172,7 +172,7 @@ class PipelineTests(unittest.TestCase):
                 "- **傳統**：A、B\n"
                 "- **建卡日**：2026-08-23\n"
                 "- **狀態**：定稿\n\n"
-                "## 一句話定義\n\n" + ("超長定義測試字元" * 8) + "\n\n"
+                "## 一句話定義\n\n" + ("超長定義測試字元" * 12) + "\n\n"
                 "## 本次脈絡\n\n待查脈絡。\n\n"
                 "## 完整展開\n\n段落。\n\n"
                 "## 概念關係\n\n"
@@ -221,6 +221,23 @@ class PipelineTests(unittest.TestCase):
             self.assertIn("tbd_marker", warn_codes)
             # Jacques Lacan matched 雅克・拉岡, so only 康德 should be unmatched
             self.assertEqual([u.label for u in report.unmatched_philosophers], ["康德"])
+
+    def test_definition_warning_boundaries(self) -> None:
+        config = json.loads((REPO_ROOT / "config.json").read_text(encoding="utf-8"))
+        defaults = {k: v for k, v in config.items() if not k.startswith("definition_")}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sample.md"
+            path.write_text(SAMPLE_CARD_EMPTY_TRADITION, encoding="utf-8")
+            card = parse_card_file(path)
+            for cfg in (config, defaults):
+                for length in (60, 61, 80, 81, 100, 101):
+                    with self.subTest(length=length, defaults=cfg is defaults):
+                        card.definition = "字" * (length - 1) + "。"
+                        report = run_lint([card], [], cfg)
+                        warnings = [w for w in report.warnings if w.code == "definition_too_long"]
+                        self.assertEqual(len(warnings), int(length > 80))
+                        if warnings:
+                            self.assertEqual("【優先精簡】" in warnings[0].message, length > 100)
 
     def _lint_relations(self, relations: list[str], extra_titles: list[str], philosopher: str = "拉岡"):
         with tempfile.TemporaryDirectory() as tmp:

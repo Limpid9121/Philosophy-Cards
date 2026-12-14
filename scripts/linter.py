@@ -232,8 +232,8 @@ def run_lint(
     valid_topics = set(config.get("valid_topics", []))
     valid_rel_types = set(config.get("valid_relation_types", []))
     valid_statuses = set(config.get("valid_statuses", ["定稿", "暫定"]))
-    def_max = int(config.get("definition_max_chars", 40))
-    def_priority = int(config.get("definition_priority_chars", 80))
+    def_max = int(config.get("definition_max_chars", 80))
+    def_priority = int(config.get("definition_priority_chars", 100))
     matcher = PhilosopherMatcher(philosophers, config.get("phil_extra_aliases"))
     resolver = CardResolver(cards)
 

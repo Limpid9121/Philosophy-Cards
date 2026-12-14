@@ -16,8 +16,8 @@
   "output_cards_csv": "哲學概念索引.csv",
   "output_philosophers_csv": "哲學家索引.csv",
   "lint_report_path": "lint_report.md",
-  "definition_max_chars": 40,
-  "definition_priority_chars": 80,
+  "definition_max_chars": 80,
+  "definition_priority_chars": 100,
   "valid_topics": [
     "本體論",
     "認識論",
