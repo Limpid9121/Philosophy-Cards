@@ -1,0 +1,17 @@
+# Local lint report (kept local per Brandon's preference, not pushed to GitHub)
+lint_report.md
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
