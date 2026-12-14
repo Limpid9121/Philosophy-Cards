@@ -1,5 +1,7 @@
 # Philosophy Card Skill 2.0｜運作流程與跨平台部署
 
+> **2026-12-15 更新**　Skill 原稿已由 [concept-card 優化版](../../skills/concept-card/SKILL.md)取代。本頁的流程、部署方式、試用情境與停用條件仍適用。文中的 `philosophy-card` 請改讀作 `concept-card`，`authoring.md` 已拆成 `card.md`、`philosopher.md`、`maintain.md`。`try-one-chat.txt`、`daily.txt`、`manual.txt` 及各平台 ZIP 是 2.0-rc1 的試用包，尚未依新版重做，日常指令改用新版 `references/daily.md`。
+
 2026-12-15 · 設計與可攜試用版 · 起點 main 8719156
 
 ## 本輪範圍
