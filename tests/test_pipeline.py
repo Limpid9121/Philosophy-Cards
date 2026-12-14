@@ -177,7 +177,8 @@ class PipelineTests(unittest.TestCase):
                 "## 完整展開\n\n段落。\n\n"
                 "## 概念關係\n\n"
                 "- [錯誤型別] 測試卡二／康德：說明\n"
-                "- [呼應] 測試卡二：缺少哲學家\n\n"
+                "- [呼應] 測試卡二：缺少哲學家但對得到卡\n"
+                "- [呼應] 庫外概念：缺少哲學家也對不到卡\n\n"
                 "## 這概念在生活裡的樣子\n\n**文本裡：**無\n\n"
                 "## 我的重述\n",
                 encoding="utf-8",
@@ -213,11 +214,53 @@ class PipelineTests(unittest.TestCase):
             self.assertIn("definition_too_long", warn_codes)
             self.assertIn("topic_separator_drift", warn_codes)
             self.assertIn("tradition_order_duplicate", warn_codes)
-            self.assertIn("card_relation_missing_philosopher", warn_codes)
-            self.assertIn("unmatched_philosopher", warn_codes)
+            missing = [w for w in report.warnings if w.code == "card_relation_missing_philosopher"]
+            self.assertEqual(len(missing), 1)
+            self.assertIn("庫外概念", missing[0].message)
+            self.assertNotIn("unmatched_philosopher", warn_codes)
             self.assertIn("tbd_marker", warn_codes)
             # Jacques Lacan matched 雅克・拉岡, so only 康德 should be unmatched
             self.assertEqual([u.label for u in report.unmatched_philosophers], ["康德"])
+
+    def _lint_relations(self, relations: list[str], extra_titles: list[str], philosopher: str = "拉岡"):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "p.md").write_text(SAMPLE_PHIL, encoding="utf-8")
+            base = SAMPLE_CARD_EMPTY_TRADITION.replace("跨傳統（奎因、海德格）", philosopher)
+            rel = "- [對話] 存在的意義（Sein／Seinsfrage）／海德格：層次 B 的核心"
+            texts = [base.replace(rel, "\n".join(relations))]
+            texts += [base.replace("本體論的三層區分", t).replace(rel, "") for t in extra_titles]
+            cards = []
+            for i, text in enumerate(texts):
+                path = root / f"c{i}.md"
+                path.write_text(text, encoding="utf-8")
+                cards.append(parse_card_file(path))
+            cfg = json.loads((REPO_ROOT / "config.json").read_text(encoding="utf-8"))
+            return run_lint(cards, [parse_philosopher_file(root / "p.md")], cfg)
+
+    def test_relation_resolves_by_unique_main_title(self) -> None:
+        rel = ["- [呼應] 好奇的科學：說明"]
+        report = self._lint_relations(rel, ["好奇的科學：問對問題"])
+        codes = {w.code for w in report.warnings}
+        self.assertNotIn("card_relation_missing_philosopher", codes)
+        self.assertNotIn("suspected_broken_link", codes)
+        # Two cards share the main title: must not guess
+        report = self._lint_relations(rel, ["好奇的科學：問對問題", "好奇的科學：另一張"])
+        self.assertIn("card_relation_missing_philosopher", {w.code for w in report.warnings})
+
+    def test_slash_allowed_in_concept_but_not_between_philosophers(self) -> None:
+        ok = self._lint_relations(
+            ["- [對話] 存在的意義（Sein／Seinsfrage）／海德格：甲", "- [張力] 溝通理性／溝通行動／哈伯瑪斯：乙"], []
+        )
+        self.assertEqual(ok.errors, [])
+        for bad in ("- [對話] 某概念／拉岡／德勒茲：丙", "- [對話] 某概念／：丁"):
+            self.assertEqual(
+                [e.code for e in self._lint_relations([bad], []).errors], ["relation_syntax_error"], bad
+            )
+
+    def test_non_person_labels_are_not_suggested_for_pages(self) -> None:
+        report = self._lint_relations([], [], philosopher="本次對話原創分析")
+        self.assertEqual(report.unmatched_philosophers, [])
 
     def test_philosopher_matcher_no_false_butler_barthes_collision(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

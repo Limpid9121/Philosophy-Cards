@@ -181,6 +181,35 @@ class PhilosopherMatcher:
         return found
 
 
+def _main_title(name: str) -> str:
+    return re.split(r"[：:]", name, maxsplit=1)[0].strip()
+
+
+class CardResolver:
+    """Same lookup order as findTargetCard() in templates/index.template.html."""
+
+    def __init__(self, cards: list[ParsedCard]) -> None:
+        self.cards = [c for c in cards if c.name_zh]
+
+    def resolve(self, concept: str, exclude: ParsedCard | None = None) -> ParsedCard | None:
+        text = concept.strip()
+        if not text:
+            return None
+        others = [c for c in self.cards if c is not exclude]
+        for c in others:
+            if c.name_zh == text:
+                return c
+        by_main = [c for c in others if _main_title(c.name_zh) == text]
+        if len(by_main) == 1:
+            return by_main[0]
+        contained = [c for c in others if c.name_zh in text]
+        return max(contained, key=lambda c: len(c.name_zh)) if contained else None
+
+
+def _is_person_label(label: str) -> bool:
+    return not label.startswith(("本次對話", "跨"))
+
+
 def _extract_unmatched_label(raw_philosopher: str) -> str:
     base = re.split(r"[（(]", raw_philosopher, maxsplit=1)[0].strip()
     return base or raw_philosopher.strip()
@@ -204,7 +233,9 @@ def run_lint(
     valid_rel_types = set(config.get("valid_relation_types", []))
     valid_statuses = set(config.get("valid_statuses", ["定稿", "暫定"]))
     def_max = int(config.get("definition_max_chars", 40))
+    def_priority = int(config.get("definition_priority_chars", 80))
     matcher = PhilosopherMatcher(philosophers, config.get("phil_extra_aliases"))
+    resolver = CardResolver(cards)
 
     # 0. Skipped _old / non-md reminders from sync
     if sync_result is not None:
@@ -253,7 +284,6 @@ def run_lint(
             )
 
     all_card_names = [c.name_zh for c in cards if c.name_zh]
-    all_card_name_set = set(all_card_names)
     all_phil_names = [p.name_zh for p in philosophers if p.name_zh]
 
     # Tradition order duplicate tracking: frozenset(traditions) -> set of raw ordered tuples
@@ -263,6 +293,7 @@ def run_lint(
     unmatched_phil_cards: dict[str, list[str]] = defaultdict(list)
 
     # 1. Lint Cards
+    long_defs: list[tuple[int, str]] = []
     for c in cards:
         rel_file = f"cards/{c.filename}"
         for err in c.parse_errors:
@@ -287,12 +318,7 @@ def run_lint(
 
         # Definition length
         if len(c.definition) > def_max:
-            report.add(
-                "WARNING",
-                "definition_too_long",
-                rel_file,
-                f"一句話定義共 {len(c.definition)} 字（上限 {def_max} 字）",
-            )
+            long_defs.append((len(c.definition), rel_file))
 
         # Topic separator & controlled vocabulary
         if c.raw_topics and re.search(r"[/,，／]", c.raw_topics):
@@ -329,7 +355,8 @@ def run_lint(
             matched_phils = matcher.matched_zh_names(c.philosopher)
             if not matched_phils:
                 label = _extract_unmatched_label(c.philosopher)
-                unmatched_phil_cards[label].append(c.name_zh or c.filename)
+                if _is_person_label(label):
+                    unmatched_phil_cards[label].append(c.name_zh or c.filename)
 
         # Relations syntax & fuzzy broken-link check
         for rl in c.raw_relations:
@@ -359,39 +386,49 @@ def run_lint(
                     line=rl.line_no,
                 )
                 continue
+            target = resolver.resolve(rl.concept, exclude=c)
             if rl.slash_count == 0:
-                report.add(
-                    "WARNING",
-                    "card_relation_missing_philosopher",
-                    rel_file,
-                    f"概念關係缺少「／哲學家」（目前僅寫「{rl.left}」）",
-                    line=rl.line_no,
-                )
-            elif rl.slash_count > 1:
+                # The target card already states its philosopher.
+                if target is None:
+                    report.add(
+                        "WARNING",
+                        "card_relation_missing_philosopher",
+                        rel_file,
+                        f"概念關係缺少「／哲學家」且對不到卡片（目前僅寫「{rl.left}」）",
+                        line=rl.line_no,
+                    )
+            elif not rl.concept or not rl.philosopher:
                 report.add(
                     "ERROR",
                     "relation_syntax_error",
                     rel_file,
-                    f"概念關係左半部包含 {rl.slash_count} 個全形斜線「／」（規格僅允許 1 個）：「{rl.left}」",
+                    f"概念關係的斜線「／」前後缺少概念或哲學家：「{rl.left}」",
+                    line=rl.line_no,
+                )
+            elif any(
+                seg.strip() in matcher.name_to_zh for seg in rl.concept.split("／")[1:]
+            ):
+                # Concept names may contain "／"; a philosopher there means two were joined by it.
+                report.add(
+                    "ERROR",
+                    "relation_syntax_error",
+                    rel_file,
+                    f"多位哲學家不可用「／」並列，請改用「與」：「{rl.left}」",
                     line=rl.line_no,
                 )
 
-            # Fuzzy broken link check (only warn if NOT already matching an existing card AND close to one)
+            # Fuzzy broken link check (only when the page itself cannot link it)
             concept = rl.concept
-            if concept and concept not in all_card_name_set:
-                already_contains = any(
-                    cn and cn != c.name_zh and cn in concept for cn in all_card_names
-                )
-                if not already_contains:
-                    suggestion = _find_best_fuzzy(concept, [n for n in all_card_names if n != c.name_zh])
-                    if suggestion:
-                        report.add(
-                            "WARNING",
-                            "suspected_broken_link",
-                            rel_file,
-                            f"關係指向「{concept}」查無此卡，疑似指向既有的「{suggestion}」",
-                            line=rl.line_no,
-                        )
+            if concept and target is None:
+                suggestion = _find_best_fuzzy(concept, [n for n in all_card_names if n != c.name_zh])
+                if suggestion:
+                    report.add(
+                        "WARNING",
+                        "suspected_broken_link",
+                        rel_file,
+                        f"關係指向「{concept}」查無此卡，疑似指向既有的「{suggestion}」",
+                        line=rl.line_no,
+                    )
 
         # 待查 scan
         for line_no, line in enumerate(c.raw_text.splitlines(), start=1):
@@ -404,6 +441,16 @@ def run_lint(
                         snippet=line.strip()[:120],
                     )
                 )
+
+    # Longest first, so the ones worth trimming head the list
+    for length, rel_file in sorted(long_defs, key=lambda x: (-x[0], x[1])):
+        mark = "【優先精簡】" if length > def_priority else ""
+        report.add(
+            "WARNING",
+            "definition_too_long",
+            rel_file,
+            f"{mark}一句話定義共 {length} 字（上限 {def_max} 字）",
+        )
 
     # 2. Lint Philosophers
     for p in philosophers:
@@ -517,14 +564,6 @@ def run_lint(
         ],
         key=lambda x: (-x.count, x.label),
     )
-    for stat in report.unmatched_philosophers:
-        report.add(
-            "WARNING",
-            "unmatched_philosopher",
-            f"({stat.count} 張卡)",
-            f"「{stat.label}」未對應到現有哲學家主頁（例：{', '.join(stat.cards[:3])}）",
-        )
-
     for tbd in report.tbd_entries:
         report.add(
             "WARNING",
@@ -568,7 +607,7 @@ def render_lint_report_md(report: LintReport, generated_at: str) -> str:
             loc = f"{i.file}:{i.line}" if i.line else i.file
             lines.append(f"- **[{i.code}]** `{loc}` — {i.message}")
 
-    lines.extend(["", "## 三、未對應到主頁的哲學家統計（依出現卡片數排序）", ""])
+    lines.extend(["", "## 三、可考慮建主頁的哲學家（不算格式問題）", ""])
     if not report.unmatched_philosophers:
         lines.append("（全部卡片皆已對應到哲學家主頁）")
     else:
@@ -588,7 +627,7 @@ def render_lint_report_md(report: LintReport, generated_at: str) -> str:
     lines.extend(["", "## 五、其他 Warnings（依類別分組）", ""])
     grouped_warns: dict[str, list[LintIssue]] = defaultdict(list)
     for w in report.warnings:
-        if w.code in {"unmatched_philosopher", "tbd_marker"}:
+        if w.code == "tbd_marker":
             continue
         grouped_warns[w.code].append(w)
 

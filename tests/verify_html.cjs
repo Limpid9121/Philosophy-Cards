@@ -39,6 +39,21 @@ assert(card10 && card10.name_zh === '本體論的三層區分', 'card-10 ID bind
 assert(card10.traditions.length === 0, `card-10 traditions should be empty, got ${JSON.stringify(card10.traditions)}`);
 assert(card10.date === '2026-08-23', `card-10 date should be 2026-08-23, got ${card10.date}`);
 
+// 1b. Relations that only give a card's main title must link to that card
+const mainOf = s => s.split(/[：:]/)[0].trim();
+let mainTitleLinks = 0;
+cardsData.forEach(card => card.relations.forEach(rel => {
+  const others = cardsData.filter(c => c.id !== card.id);
+  if (others.some(c => c.name_zh === rel.concept)) return;
+  const hits = others.filter(c => mainOf(c.name_zh) === rel.concept);
+  if (hits.length !== 1) return;
+  const links = [...window.document.getElementById(card.id).querySelectorAll('[data-jump]')];
+  assert(links.some(a => a.dataset.jump === hits[0].id), `${card.name_zh} → ${rel.concept} should link to ${hits[0].name_zh}`);
+  mainTitleLinks++;
+}));
+assert(mainTitleLinks > 0, 'Expected at least one main-title link');
+console.log(`Main-title links verified: ${mainTitleLinks}`);
+
 // 2. Verify DOM initial render
 const countText = window.document.getElementById('count').textContent;
 assert(countText === `${cardsData.length} 項`, `Count text mismatch: ${countText}`);

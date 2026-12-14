@@ -447,11 +447,18 @@ function cardNameMap(){
   return m;
 }
 
+// 卡名常是「主標題：副標」，關係裡多半只寫主標題
+function mainTitle(name){ return (name || '').split(/[：:]/)[0].trim(); }
+
+// 比對順序與 scripts/linter.py 的 CardResolver 必須一致
 function findTargetCard(conceptText, excludeId){
   if(!conceptText) return null;
   const trimmed = conceptText.trim();
   const exact = CARDS.find(c => c.id !== excludeId && c.name_zh === trimmed);
   if(exact) return exact;
+  // 主標題相符且只有一張才連，多張同名時不猜
+  const byMain = CARDS.filter(c => c.id !== excludeId && c.name_zh && mainTitle(c.name_zh) === trimmed);
+  if(byMain.length === 1) return byMain[0];
   let best = null;
   for(const c of CARDS){
     if(c.id === excludeId || !c.name_zh) continue;
