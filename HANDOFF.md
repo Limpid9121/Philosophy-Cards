@@ -6,7 +6,7 @@
 
 ## 現在的狀態
 
-**concept-card Skill（優化版）**　2026-12-15 Brandon 同意以[新版原稿](skills/concept-card/SKILL.md)取代 philosophy-card 2.0-rc1，沿用原名 concept-card。骨架取自 2.0 的公私雙層、共同思辨與分段授權，並補回舊版的切卡原則、別名、關係型別說明等寫卡要領。兩個模板已通過現有解析器與健檢。2026-12-15 依 Brandon 要求裝進 Claude Code 與 Antigravity 的全域資料夾，位置、更新及復原方法見中央大腦《工具清冊》。2026-12-19 Brandon 已在 claude.ai 帳號換上同一版，逐檔比對與原稿相同。**尚未用真實對話實測**，Antigravity 未驗證載入，Codex 未安裝。原稿不含 `catalog.txt`，打包時依[版本維護](docs/plans/002-Philosophy-Card-2.0.md#版本維護與退出)從公開索引產生後放入 `references/`。私人資料夾、原卡與公開網頁均未更動。下方甲至癸及網站驗收為先前工作。
+**concept-card Skill（優化版）**　2026-12-15 Brandon 同意以[新版原稿](skills/concept-card/SKILL.md)取代 philosophy-card 2.0-rc1，沿用原名 concept-card。骨架取自 2.0 的公私雙層、共同思辨與分段授權，並補回舊版的切卡原則、別名、關係型別說明等寫卡要領。兩個模板已通過現有解析器與健檢。2026-12-15 Claude 改用 claude.ai 帳號版，Antigravity 用全域複本，位置、更新及復原方法見中央大腦《工具清冊》。2026-12-19 Brandon 已在 claude.ai 帳號換上同一版，逐檔比對與原稿相同。**尚未用真實對話實測**，Antigravity 未驗證載入，Codex 未安裝。原稿不含 `catalog.txt`，打包時依[版本維護](docs/plans/002-Philosophy-Card-2.0.md#版本維護與退出)從公開索引產生後放入 `references/`。私人資料夾、原卡與公開網頁均未更動。下方甲至癸及網站驗收為先前工作。
 
 Phase 1 與 Phase 2 已完成。2026-12-15 Brandon 明確要求「開始修改雲端原卡」，本次依本機「雲端修正清單.md」甲至壬定稿，僅將 268 處修正寫入 G 槽的 61 張概念卡與 11 份哲學家主頁。原始 ZIP、套用清單及各檔修改前後 SHA-256 已留在雲端與 repo 以外，本機清單記載備份位置。寫入後 72 檔讀回符合定稿，其餘 180 檔與原文相同。驗證範圍為 Google Drive 掛載目錄，未另查伺服器端版本。
 
