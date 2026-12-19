@@ -1,6 +1,6 @@
 {
-  "next_card_num": 210,
-  "next_phil_num": 46,
+  "next_card_num": 219,
+  "next_phil_num": 51,
   "cards": {
     "內在自然的宰制": "card-01",
     "犧牲即交換": "card-02",
@@ -210,7 +210,16 @@
     "聯合環境": "card-206",
     "不可窮盡性與理論的自我可批判性": "card-207",
     "混雜性": "card-208",
-    "雙重時間性": "card-209"
+    "雙重時間性": "card-209",
+    "凝視": "card-210",
+    "刺點與知面": "card-211",
+    "壟斷地租": "card-212",
+    "座架": "card-213",
+    "框架": "card-214",
+    "公開腳本與隱藏腳本": "card-215",
+    "創業凝視與銘寫權力": "card-216",
+    "無聲的經濟強制": "card-217",
+    "犬儒理性與大他者": "card-218"
   },
   "card_files": {
     "acting_out與passage_a_lacte_acting_out_and_passage_a_lacte_拉岡_研討班X焦慮.md": "card-190",
@@ -420,7 +429,16 @@
     "聯合環境_milieu_associe_西蒙東_論技術物的存在方式.md": "card-206",
     "不可窮盡性與理論的自我可批判性_inexhaustibility_and_theoretical_self-critique_跨傳統.md": "card-207",
     "混雜性_hybridity_巴巴_文化的定位.md": "card-208",
-    "雙重時間性_double_time_巴巴_文化的定位.md": "card-209"
+    "雙重時間性_double_time_巴巴_文化的定位.md": "card-209",
+    "凝視_le_regard_沙特_存在與虛無.md": "card-210",
+    "刺點與知面_punctum_studium_羅蘭巴特_明室.md": "card-211",
+    "壟斷地租_monopoly_rent_哈維_資本的空間.md": "card-212",
+    "座架_Gestell_海德格_技術的追問.md": "card-213",
+    "框架_parergon_德希達_繪畫中的真理.md": "card-214",
+    "公開腳本與隱藏腳本_public_transcript_and_hidden_transcript_史考特_支配與抵抗的藝術.md": "card-215",
+    "創業凝視與銘寫權力_entrepreneurial_gaze_and_inscription_power_多舍爾_The_entrepreneurial_gaze_of_digital_capitalism.md": "card-216",
+    "無聲的經濟強制_mute_compulsion_索倫莫_無聲的經濟強制.md": "card-217",
+    "犬儒理性與大他者_cynical_reason_and_the_Big_Other_齊澤克_意識形態的崇高客體.md": "card-218"
   },
   "philosophers": {
     "霍克海默": "phil-01",
@@ -467,7 +485,13 @@
     "雅克・拉岡": "phil-42",
     "阿里耶拉・艾莎・阿祖萊": "phil-43",
     "西蒙東": "phil-44",
-    "黑格爾": "phil-45"
+    "黑格爾": "phil-45",
+    "史碧瓦克": "phil-34",
+    "喬治·迪迪-于貝曼": "phil-46",
+    "愛德華·格里桑": "phil-47",
+    "莫里斯·梅洛龐蒂": "phil-48",
+    "邁克爾·巴克山德爾": "phil-49",
+    "雅克·洪席耶": "phil-50"
   },
   "phil_files": {
     "傅柯_Michel_Foucault.md": "phil-11",
@@ -514,6 +538,11 @@
     "韓炳哲_Byung-Chul_Han.md": "phil-21",
     "馬庫色_Herbert_Marcuse.md": "phil-03",
     "齊澤克_Slavoj_Zizek.md": "phil-18",
-    "黑格爾_Georg_Wilhelm_Friedrich_Hegel.md": "phil-45"
+    "黑格爾_Georg_Wilhelm_Friedrich_Hegel.md": "phil-45",
+    "喬治迪迪于貝曼_Georges_Didi-Huberman.md": "phil-46",
+    "愛德華格里桑_Edouard_Glissant.md": "phil-47",
+    "莫里斯梅洛龐蒂_Maurice_Merleau-Ponty.md": "phil-48",
+    "邁克爾巴克山德爾_Michael_Baxandall.md": "phil-49",
+    "雅克洪席耶_Jacques_Ranciere.md": "phil-50"
   }
 }
