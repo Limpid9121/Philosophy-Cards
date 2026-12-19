@@ -1,7 +1,7 @@
 # 框架｜parergon
 
 - **哲學家**：雅克·德希達（Jacques Derrida）
-- **出處**：《繪畫中的真理》（La Vérité en peinture），〈框架〉（Parergon）（章節頁碼待查）
+- **出處**：《繪畫中的真理》（La Vérité en peinture），第一篇〈框架〉（Parergon）（英譯本 The Truth in Painting，pp. 15–147）
 - **別名**：副作品 / 附飾 / 邊框 / parergon
 - **主題**：美學、語言、權力
 - **傳統**：後結構主義、解構

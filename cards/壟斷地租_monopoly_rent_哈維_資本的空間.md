@@ -1,7 +1,7 @@
 # 壟斷地租｜monopoly rent
 
 - **哲學家**：大衛·哈維（David Harvey）
-- **出處**：《資本的空間》（Spaces of Capital），〈租金的藝術：全球化、壟斷與文化的商品化〉（The Art of Rent）（中譯篇章頁碼待查）
+- **出處**：《資本的空間》（Spaces of Capital），第18章〈地租的藝術：全球化與文化的商品化〉（The Art of Rent，原書 pp. 394–411；王志弘、王玥民譯，群學，2010）
 - **別名**：獨占租金 / 文化壟斷地租 / monopoly rent
 - **主題**：空間、政治、權力
 - **傳統**：西方馬克思主義

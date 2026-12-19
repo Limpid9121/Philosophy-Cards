@@ -1,7 +1,7 @@
 # 座架｜Gestell
 
 - **哲學家**：馬丁·海德格（Martin Heidegger）
-- **出處**：《演講與論文集》（Vorträge und Aufsätze），〈技術的追問〉（Die Frage nach der Technik）（中譯頁碼待查）
+- **出處**：《演講與論文集》（Vorträge und Aufsätze），〈技術的追問〉（Die Frage nach der Technik；全集第7卷；孫周興譯，三聯，2005）
 - **別名**：集置 / 框架 / 逼索擺置 / Gestell / Enframing
 - **主題**：本體論、空間、權力
 - **傳統**：現象學／存在主義／詮釋學

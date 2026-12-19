@@ -1,7 +1,7 @@
 # 凝視｜le regard
 
 - **哲學家**：尚-保羅·沙特（Jean-Paul Sartre）
-- **出處**：《存在與虛無》（L'Être et le Néant），第三部第一章〈他人的存在〉（L'existence d'autrui）（中譯頁碼待查）
+- **出處**：《存在與虛無》（L'Être et le Néant），第三卷〈為他〉第一章〈他人的存在〉第四節〈注視〉（Le regard）
 - **別名**：他者的凝視 / 看 / le regard / the look
 - **主題**：主體、倫理、權力
 - **傳統**：現象學／存在主義／詮釋學
