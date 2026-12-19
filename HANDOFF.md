@@ -28,6 +28,8 @@ Phase 1 與 Phase 2 已完成。2026-12-15 Brandon 明確要求「開始修改�
 
 ## 等 Brandon 做的事
 
+- 到 claude.ai 設定 → Skills 上傳 `Downloads\concept-card.skill`，換上 12-19 的 217 張卡目（Antigravity 已換好）。
+
 - 可於手機開啟線上版，抽查深色畫面、卡片與哲學家跳轉手感，以及原有筆記。
 
 ## 已做的決定
