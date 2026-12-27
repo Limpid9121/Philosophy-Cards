@@ -1,0 +1,5 @@
+# The catalog manifest covers exact UTF-8 bytes on all platforms.
+/catalog.txt text eol=lf
+/catalog.json text eol=lf
+/version.json text eol=lf
+/run_sync.bat text eol=crlf

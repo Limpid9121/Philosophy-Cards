@@ -17,8 +17,10 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.builder import build_site
+from scripts.catalog import CATALOG_FILES, verify_catalog
 from scripts.linter import render_lint_report_md, run_lint
 from scripts.parser import parse_card_file, parse_philosopher_file
+from scripts.skill_export import export_skill
 from scripts.syncer import SyncResult, sync_from_source
 
 
@@ -164,7 +166,15 @@ def _git_preview_and_optional_push(
         return 0
 
     # Stage tracked & synced outputs (lint_report.md is excluded by .gitignore)
-    add_res = _run_git(repo_root, "add", "cards", "philosophers", "index.html", "哲學概念索引.csv", "哲學家索引.csv", "data/id_map.json")
+    try:
+        verify_catalog(repo_root)
+    except (OSError, ValueError) as exc:
+        print(f"卡目驗證失敗，已停止發布。{exc}")
+        return 1
+    add_res = _run_git(
+        repo_root, "add", "cards", "philosophers", "index.html",
+        "哲學概念索引.csv", "哲學家索引.csv", "data/id_map.json", *CATALOG_FILES,
+    )
     if add_res.returncode != 0:
         print(f"git add 失敗：{add_res.stderr.strip()}")
         return 1
@@ -244,10 +254,9 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         return 0
 
-    blocked_by_error = bool(lint_report.errors) and not args.force_build
-    blocked_by_strict = args.strict and bool(lint_report.warnings) and not args.force_build
-    if blocked_by_error or blocked_by_strict:
-        reason = "Error" if blocked_by_error else "Warning（--strict 模式）"
+    preview_only = bool(lint_report.errors or (args.strict and lint_report.warnings))
+    if preview_only and not args.force_build:
+        reason = "Error" if lint_report.errors else "Warning（--strict 模式）"
         print(
             f"\n❌ 偵測到格式 {reason}，依預設規則中止編譯。請先檢視 {report_path.name}。"
         )
@@ -255,8 +264,14 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     # 3. Build
-    print("\n=== [3/4] 靜態編譯（index.html + CSV 快照）===")
-    build_res = build_site(REPO_ROOT, cards, philosophers, config)
+    print("\n=== [3/4] 靜態編譯（網頁、CSV、共用卡目）===")
+    try:
+        build_res = build_site(
+            REPO_ROOT, cards, philosophers, config, include_catalog=not preview_only
+        )
+    except (OSError, ValueError) as exc:
+        print(f"編譯失敗，已停止發布。{exc}")
+        return 1
     print(
         f"  已產出：{build_res.html_path.name}（{build_res.cards_count} 張卡、{build_res.phils_count} 位哲學家）"
     )
@@ -271,6 +286,18 @@ def main(argv: list[str] | None = None) -> int:
             "  新分配哲學家編號："
             + "、".join(f"{pid}({name})" for pid, name in build_res.new_phil_ids)
         )
+
+    if build_res.catalog is None:
+        print("容錯預覽有未通過項目，未更新共用卡目與更新包，已停止發布。")
+        return 2
+    try:
+        folder = export_skill(REPO_ROOT)
+    except (OSError, ValueError) as exc:
+        print(f"卡目或更新包驗證失敗，已停止發布。{exc}")
+        return 1
+    print(f"  公開卡目 {build_res.catalog['version']}（{build_res.catalog['count']} 張）"
+          f"  {'、'.join(CATALOG_FILES)}")
+    print(f"  各平台更新檔在 {folder}，請比對版本後手動更新。")
 
     # 4. Safe Git Preview
     return _git_preview_and_optional_push(

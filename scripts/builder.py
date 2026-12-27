@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .catalog import write_catalog
 from .linter import PhilosopherMatcher
 from .parser import ParsedCard, ParsedPhilosopher
 
@@ -26,6 +27,7 @@ class BuildResult:
     phils_count: int
     new_card_ids: list[tuple[str, str]]
     new_phil_ids: list[tuple[str, str]]
+    catalog: dict[str, Any] | None
 
 
 def _id_sort_key(item_id: str) -> tuple[int, str]:
@@ -164,6 +166,8 @@ def build_site(
     cards: list[ParsedCard],
     philosophers: list[ParsedPhilosopher],
     config: dict[str, Any],
+    *,
+    include_catalog: bool = True,
 ) -> BuildResult:
     template_path = repo_root / config["template_path"]
     id_map_path = repo_root / config["id_map_path"]
@@ -185,6 +189,7 @@ def build_site(
 
     cards_payload = [_card_to_json(c, card_ids[c.filename]) for c in sorted_cards]
     phils_payload = [_phil_to_json(p, phil_ids[p.filename]) for p in sorted_phils]
+    catalog = write_catalog(repo_root, cards_payload) if include_catalog else None
 
     out_html = template.replace(CARDS_PLACEHOLDER, _safe_inline_json(cards_payload), 1).replace(
         PHILS_PLACEHOLDER, _safe_inline_json(phils_payload), 1
@@ -271,4 +276,5 @@ def build_site(
         phils_count=len(phils_payload),
         new_card_ids=new_cards,
         new_phil_ids=new_phils,
+        catalog=catalog,
     )

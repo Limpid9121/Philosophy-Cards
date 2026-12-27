@@ -5,7 +5,7 @@ set PYTHONUTF8=1
 cd /d "%~dp0"
 
 echo ========================================
-echo   哲學概念庫：同步、健檢與靜態網頁編譯
+echo   哲學概念庫同步、健檢、網頁與共用卡目編譯
 echo ========================================
 python scripts\sync_and_build.py %*
 set EXIT_CODE=%ERRORLEVEL%
